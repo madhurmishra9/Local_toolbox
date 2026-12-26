@@ -90,7 +90,7 @@ jobs:
           # A Mac with System Integrity Protection off is more lenient than a user's.
           if [ "${{ matrix.target }}" = "mac" ]; then csrutil status || true; fi
           if [ "${{ matrix.target }}" = "linux" ]; then xvfb-run -a node tests/desktop-launch.mjs; else node tests/desktop-launch.mjs; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Local-Toolbox-${{ matrix.target }}
           if-no-files-found: error
