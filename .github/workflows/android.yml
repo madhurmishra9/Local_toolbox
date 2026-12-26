@@ -91,3 +91,28 @@ jobs:
         run: node tests/e2e.mjs
       - name: Test every tool one by one (network blocked)
         run: node tests/tools.mjs
+
+  release:
+    # On a v* tag, add the APK to the GitHub Release that desktop.yml publishes.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="Local-Toolbox-${GITHUB_REF_NAME#v}-android"
+          # Signed release APK once the keystore secrets exist (docs/PUBLISHING.md).
+          # Until then the release APK is unsigned and can't be installed, so
+          # publish the debug build under a name that says so.
+          signed="dist/Local-Toolbox-android-release/apk/release/app-release.apk"
+          if [ -f "$signed" ]; then out="$name.apk"; cp "$signed" "$out"
+          else out="$name-debug.apk"; cp dist/Local-Toolbox-android-debug-apk/app-debug.apk "$out"; fi
+          scripts/publish-release.sh "$PWD/$out"

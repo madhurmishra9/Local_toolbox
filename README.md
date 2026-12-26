@@ -86,7 +86,7 @@ npm run build && cd desktop && npm ci && npm start      # run
 npm run dist:linux   # or dist:win / dist:mac           # installers in desktop/release/
 ```
 
-CI builds all three on every push (Actions › *Desktop installers* › Artifacts). Tagging `v*` publishes a GitHub Release with the installers.
+CI builds all three on every push (Actions › *Desktop installers* › Artifacts). A `v*` tag publishes a GitHub Release with the installers and the Android APK; see [docs/DESKTOP.md](docs/DESKTOP.md#where-to-download).
 
 ## Release
 
