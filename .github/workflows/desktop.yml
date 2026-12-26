@@ -69,7 +69,10 @@ jobs:
             export CSC_IDENTITY_AUTO_DISCOVERY=false
             # No Developer ID certificate yet: ad-hoc sign the Mac app so Apple
             # Silicon Macs will run it (right-click › Open the first time).
-            if [ "${{ matrix.target }}" = "mac" ]; then extra="-c.mac.identity=-"; fi
+            # Turn the hardened runtime off for that, as electron-builder advises: an
+            # ad-hoc signature has no team ID, so macOS can refuse to load the app's
+            # own framework. (Notarized builds keep it on.)
+            if [ "${{ matrix.target }}" = "mac" ]; then extra="-c.mac.identity=- -c.mac.hardenedRuntime=false"; fi
           fi
           if [ -n "$NOTARY_APPLE_ID" ] && [ -n "$cert" ]; then
             export APPLE_ID="$NOTARY_APPLE_ID" APPLE_APP_SPECIFIC_PASSWORD="$NOTARY_PASSWORD" APPLE_TEAM_ID="$NOTARY_TEAM_ID"
@@ -84,6 +87,8 @@ jobs:
       - name: Start the packaged app
         shell: bash
         run: |
+          # A Mac with System Integrity Protection off is more lenient than a user's.
+          if [ "${{ matrix.target }}" = "mac" ]; then csrutil status || true; fi
           if [ "${{ matrix.target }}" = "linux" ]; then xvfb-run -a node tests/desktop-launch.mjs; else node tests/desktop-launch.mjs; fi
       - uses: actions/upload-artifact@v4
         with:
@@ -96,21 +101,20 @@ jobs:
             desktop/release/*.deb
 
   release:
-    # Tag a version (git tag v1.0.0 && git push --tags) to publish a GitHub
-    # Release with every installer attached.
+    # A v* tag (pushed, or made with GitHub's "Draft a new release") publishes a
+    # GitHub Release with every installer attached. android.yml adds the APK.
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      - name: Create GitHub Release
+      - name: Publish the installers
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" \
-            --title "Local Toolbox ${GITHUB_REF_NAME}" --generate-notes
+        run: scripts/publish-release.sh "$PWD"/dist/*

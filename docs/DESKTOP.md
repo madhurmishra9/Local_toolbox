@@ -4,22 +4,22 @@ The desktop app is the same offline toolkit as the phone apps, packaged with Ele
 
 | OS | Installer | Notes |
 |---|---|---|
-| Windows 10/11 (x64, ARM64) | `Local Toolbox-<ver>-windows-<arch>-setup.exe` | Lets you pick the install folder; adds Start-menu and desktop shortcuts; uninstall from Settings › Apps |
-| macOS 11+ (Intel and Apple Silicon) | `Local Toolbox-<ver>-macos-universal.dmg` | Drag Local Toolbox to Applications |
-| Linux (x64, ARM64) | `Local Toolbox-<ver>-linux-<arch>.AppImage` | Portable: `chmod +x` and run, no install needed |
-| Debian / Ubuntu / Mint | `Local Toolbox-<ver>-linux-<arch>.deb` | `sudo apt install ./Local Toolbox-*.deb` |
+| Windows 10/11 (x64, ARM64) | `Local-Toolbox-<ver>-windows-setup.exe` (or `-x64-` / `-arm64-`) | Lets you pick the install folder; adds Start-menu and desktop shortcuts; uninstall from Settings › Apps |
+| macOS 11+ (Intel and Apple Silicon) | `Local-Toolbox-<ver>-macos-universal.dmg` | Drag Local Toolbox to Applications |
+| Linux (x64, ARM64) | `Local-Toolbox-<ver>-linux-<arch>.AppImage` | Portable: `chmod +x` and run, no install needed |
+| Debian / Ubuntu / Mint | `Local-Toolbox-<ver>-linux-<arch>.deb` | `sudo apt install ./Local-Toolbox-<ver>-linux-amd64.deb` |
 
 ## Where to download
 
 - **Every push:** GitHub › Actions › *Desktop installers* › latest run › *Artifacts*.
-- **Releases:** tag a version (`git tag v1.0.0 && git push origin v1.0.0`). The workflow then publishes a GitHub Release with every installer attached.
+- **Releases:** set the version, write the notes in `docs/releases/v<ver>.md` and merge. Then, on GitHub, go to *Releases › Draft a new release*, create the tag `v<ver>` on `main` and publish. (Or `git tag v1.0.0 && git push origin v1.0.0`.) The workflows fill in the notes and attach every installer and the Android APK.
 
 ## First launch on unsigned builds
 
 Until you add code-signing certificates, the operating system warns on first launch:
 
 - **Windows:** "Windows protected your PC" › *More info* › *Run anyway*.
-- **macOS:** right-click (or Control-click) Local Toolbox in Applications › *Open* › *Open*. Without a Developer ID certificate, macOS may say the app "is damaged". If so, run `xattr -dr com.apple.quarantine /Applications/Local Toolbox.app` once.
+- **macOS:** open the app once, then go to *System Settings › Privacy & Security* › *Open Anyway*. If macOS says the app "is damaged", run `xattr -dr com.apple.quarantine /Applications/local-toolbox.app` once.
 - **Linux:** no warning.
 
 ## Code signing (optional, removes the warnings)
